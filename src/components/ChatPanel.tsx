@@ -56,7 +56,7 @@ export function ChatPanel({
           </span>
         </div>
         <div className="chat-head__actions">
-          <label className="inline-toggle" title="Watch the AIs collaborate with simulated Claude-free mock data">
+          <label className="inline-toggle" title="Watch the AIs collaborate with simulated responses — no API keys needed">
             <span>Simulate Live Build</span>
             <button
               type="button"
