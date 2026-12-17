@@ -14,7 +14,8 @@ export interface Scenario {
 export const DEMO_PROMPTS: string[] = [
   'Make a glowing health bar UI with a fire aura and coin pickup sound',
   'Create a fireball VFX with a launcher button and whoosh sound',
-  'Build a lava arena with a shop UI and ambient fire sounds'
+  'Build a lava arena with a shop UI and ambient fire sounds',
+  'Open a glowing portal with lightning VFX, a warp button and a hum sound'
 ];
 
 export const QUICK_PROMPTS: string[] = [
