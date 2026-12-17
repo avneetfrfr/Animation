@@ -9,7 +9,7 @@ A sleek, dark-neon **multi-agent control room** that connects a team of AI agent
 - **Left sidebar — The AI Team & Controls**
   - Prominent **Roblox Sync: ON / OFF** master toggle with a pulsing green/red indicator.
   - Customizable agent cards (double-click a name to rename, toggle each agent on/off) with live status pills: `Idle`, `Thinking…`, `Building in Studio`, `Done`, `Paused`.
-  - **Settings / API Keys** modal: paste your own OpenAI / Anthropic / Google Gemini keys (stored **only** in `localStorage`), pick the provider/model, and set the **Local Bridge URL** (default `http://localhost:3000`).
+  - **Settings / API Keys** modal: paste your own OpenAI / Anthropic / DeepSeek / Google Gemini keys (stored **only** in `localStorage`), pick the provider/model, and set the **Local Bridge URL** (default `http://localhost:3000`).
 - **Center — Live AI Group Chat**
   - Streaming, Slack-style group chat where the agents plan, talk to each other and report back.
   - Typing indicators + color-coded speaker tags, and a **Pause / Resume conversation** toggle.
@@ -34,14 +34,14 @@ For development with hot reload: `npm run dev` (Vite on :5173, proxying `/api` t
 ## Connecting real AI providers
 
 1. Click **Settings / API Keys**.
-2. Paste an OpenAI, Anthropic, or Gemini key and choose the provider (`Auto` prefers OpenAI → Anthropic → Gemini).
+2. Paste an OpenAI, Anthropic, DeepSeek, or Gemini key and choose the provider (`Auto` prefers OpenAI → Anthropic → DeepSeek → Gemini). Saved keys stay in `localStorage` across page reloads and browser restarts on the same browser/profile — enter a key once and click **Save keys**.
 3. Turn **Simulate Live Build** off.
 
 Provider requests are made **browser-direct** to the provider's official endpoint using the key you pasted. Keys live only in your browser's `localStorage` (`aics.settings.v1`) — nothing is sent to this app's server, and no key is ever hardcoded in source. Clearing browser data (or the "Clear keys" button) removes them.
 
 > Real-mode flow: **Manager AI** returns a JSON plan → each enabled specialist agent returns a short message + Luau script(s) → the scripts are queued to the bridge as Studio actions.
 >
-> Note: OpenAI CORS allows browser-direct calls. Anthropic and Gemini may block browser-direct requests depending on your account/project settings; if a call fails with a CORS/401 error the chat shows the provider's error.
+> Note: OpenAI and DeepSeek allow browser-direct calls using an OpenAI-compatible chat completions API (`deepseek-chat` default, `deepseek-reasoner` supported). Anthropic and Gemini may block browser-direct requests depending on your account/project settings; if a call fails with a CORS/401 error the chat shows the provider's error.
 
 ## Connecting Roblox Studio (local bridge + plugin)
 
@@ -101,5 +101,5 @@ bridge/
 server/
   index.js     serves dist/ + /api/health + /api/bridge proxy
 tests/
-  simulator.test.ts, bridge.test.ts
+  simulator.test.ts, bridge.test.ts, providers.test.ts
 ```
