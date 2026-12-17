@@ -53,11 +53,16 @@ export function SettingsModal({ settings, onClose, onSave }: SettingsModalProps)
     setSaved(true);
   };
 
+  const close = () => {
+    if (JSON.stringify(draft) !== JSON.stringify(settings)) onSave(draft);
+    onClose();
+  };
+
   return (
     <Modal
       title="Settings / API Keys"
       subtitle="Stored only in this browser's localStorage. Keys are sent straight to the provider you pick — never to this app's server."
-      onClose={onClose}
+      onClose={close}
       wide
     >
       <section className="settings-block">
@@ -94,6 +99,7 @@ export function SettingsModal({ settings, onClose, onSave }: SettingsModalProps)
                   <input
                     type={isVisible ? 'text' : 'password'}
                     value={keyValue}
+                    data-testid={`${field.id}-key-input`}
                     autoComplete="off"
                     spellCheck={false}
                     placeholder={field.placeholder}
@@ -114,6 +120,7 @@ export function SettingsModal({ settings, onClose, onSave }: SettingsModalProps)
                 <input
                   type="text"
                   value={String(draft[field.modelField] ?? '')}
+                  data-testid={`${field.id}-model-input`}
                   spellCheck={false}
                   onChange={(event) => update(field.modelField, event.target.value.trim())}
                 />
@@ -152,7 +159,7 @@ export function SettingsModal({ settings, onClose, onSave }: SettingsModalProps)
       </section>
 
       <footer className="modal__footer">
-        {saved ? <span className="saved-note">Saved to localStorage ✓</span> : <span className="saved-note saved-note--muted">Changes are local until you save</span>}
+        {saved ? <span className="saved-note">Saved to localStorage ✓</span> : <span className="saved-note saved-note--muted">Saved in this browser when you click Save keys or close</span>}
         <div className="modal__footer-actions">
           <button type="button" className="btn btn--ghost" onClick={() => setDraft({ ...DEFAULT_SETTINGS })}>
             Reset fields
