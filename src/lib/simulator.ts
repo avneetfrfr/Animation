@@ -442,7 +442,11 @@ export function buildScenario(prompt: string): Scenario {
   const p = text.toLowerCase();
 
   const wantsUI = /health|bar|hud|\bui\b|gui|button|menu|shop|inventory|screen|interface|frame|animer/.test(p);
-  const wantsVFX = /fire|flame|vfx|particle|beam|trail|glow|lava|explosion|spark|smoke|lightning|magic|portal|laser|aura|effect|lighting/.test(p);
+  // Strong VFX intent always routes to VFX AI. Weak "glow/lighting" words count
+  // only when no UI intent is present, so "glowing health bar UI" stays UI work.
+  const strongVFX = /fire|flame|vfx|particle|beam|trail|lava|explosion|spark|smoke|lightning|magic|portal|laser|aura|effect/.test(p);
+  const weakVFX = /glow|lighting/.test(p);
+  const wantsVFX = strongVFX || (!wantsUI && weakVFX);
   const wantsSound = /sound|sfx|audio|music|coin|pickup|ambient|whoosh|hum|loop|noise|click/.test(p);
 
   const domains: DomainSpec[] = [];
