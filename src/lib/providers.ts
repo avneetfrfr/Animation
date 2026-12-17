@@ -9,12 +9,13 @@ export interface LLMConfig {
 export const PROVIDER_LABEL: Record<ProviderId, string> = {
   openai: 'OpenAI',
   anthropic: 'Anthropic',
+  deepseek: 'DeepSeek',
   gemini: 'Google Gemini'
 };
 
-/** Picks the configured provider. `auto` prefers OpenAI → Anthropic → Gemini. */
+/** Picks the configured provider. `auto` prefers OpenAI → Anthropic → DeepSeek → Gemini. */
 export function resolveProvider(settings: Settings): LLMConfig | null {
-  const candidates: ProviderId[] = ['openai', 'anthropic', 'gemini'];
+  const candidates: ProviderId[] = ['openai', 'anthropic', 'deepseek', 'gemini'];
   const ordered = settings.provider === 'auto' ? candidates : [settings.provider, ...candidates.filter((c) => c !== settings.provider)];
   for (const id of ordered) {
     const key = keyFor(settings, id).trim();
@@ -28,12 +29,14 @@ export function resolveProvider(settings: Settings): LLMConfig | null {
 export function keyFor(settings: Settings, id: ProviderId): string {
   if (id === 'openai') return settings.openaiKey;
   if (id === 'anthropic') return settings.anthropicKey;
+  if (id === 'deepseek') return settings.deepseekKey;
   return settings.geminiKey;
 }
 
 export function modelFor(settings: Settings, id: ProviderId): string {
   if (id === 'openai') return settings.openaiModel.trim() || 'gpt-4o-mini';
   if (id === 'anthropic') return settings.anthropicModel.trim() || 'claude-sonnet-4-5';
+  if (id === 'deepseek') return settings.deepseekModel.trim() || 'deepseek-chat';
   return settings.geminiModel.trim() || 'gemini-2.5-flash';
 }
 
@@ -74,6 +77,26 @@ export async function callLLM(cfg: LLMConfig, system: string, user: string, sign
       signal
     });
     if (!res.ok) throw new Error(`OpenAI request failed (${await readError(res)})`);
+    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    return data.choices?.[0]?.message?.content?.trim() ?? '';
+  }
+
+  if (cfg.provider === 'deepseek') {
+    const isReasoner = cfg.model.toLowerCase().includes('reasoner');
+    const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.apiKey}` },
+      body: JSON.stringify({
+        model: cfg.model,
+        ...(isReasoner ? {} : { temperature: 0.4 }),
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: user }
+        ]
+      }),
+      signal
+    });
+    if (!res.ok) throw new Error(`DeepSeek request failed (${await readError(res)})`);
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     return data.choices?.[0]?.message?.content?.trim() ?? '';
   }

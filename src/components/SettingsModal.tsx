@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DEFAULT_SETTINGS, type ProviderId, type Settings } from '../lib/types';
 import { bridgeHealth } from '../lib/bridge';
+import { PROVIDER_LABEL } from '../lib/providers';
 import { Modal } from './Modal';
 
 interface SettingsModalProps {
@@ -14,8 +15,11 @@ type TestState = { state: 'idle' | 'testing' | 'ok' | 'fail'; message: string };
 const KEY_FIELDS: { id: ProviderId; label: string; placeholder: string; keyField: keyof Settings; modelField: keyof Settings }[] = [
   { id: 'openai', label: 'OpenAI', placeholder: 'sk-…', keyField: 'openaiKey', modelField: 'openaiModel' },
   { id: 'anthropic', label: 'Anthropic', placeholder: 'sk-ant-…', keyField: 'anthropicKey', modelField: 'anthropicModel' },
+  { id: 'deepseek', label: 'DeepSeek', placeholder: 'sk-…', keyField: 'deepseekKey', modelField: 'deepseekModel' },
   { id: 'gemini', label: 'Google Gemini', placeholder: 'AIza…', keyField: 'geminiKey', modelField: 'geminiModel' }
 ];
+
+const PROVIDER_OPTIONS: ('auto' | ProviderId)[] = ['auto', 'openai', 'anthropic', 'deepseek', 'gemini'];
 
 export function SettingsModal({ settings, onClose, onSave }: SettingsModalProps) {
   const [draft, setDraft] = useState<Settings>({ ...settings });
@@ -59,7 +63,7 @@ export function SettingsModal({ settings, onClose, onSave }: SettingsModalProps)
       <section className="settings-block">
         <h3 className="settings-block__title">Active provider</h3>
         <div className="provider-row">
-          {(['auto', 'openai', 'anthropic', 'gemini'] as const).map((option) => (
+          {PROVIDER_OPTIONS.map((option) => (
             <label key={option} className={`provider-pill ${draft.provider === option ? 'is-active' : ''}`}>
               <input
                 type="radio"
@@ -68,12 +72,12 @@ export function SettingsModal({ settings, onClose, onSave }: SettingsModalProps)
                 checked={draft.provider === option}
                 onChange={() => update('provider', option)}
               />
-              {option === 'auto' ? 'Auto' : option === 'openai' ? 'OpenAI' : option === 'anthropic' ? 'Anthropic' : 'Gemini'}
+              {option === 'auto' ? 'Auto' : PROVIDER_LABEL[option]}
             </label>
           ))}
         </div>
         <p className="settings-hint">
-          Auto uses the first key you have filled in (OpenAI → Anthropic → Gemini).
+          Auto uses the first key you have filled in (OpenAI → Anthropic → DeepSeek → Gemini).
         </p>
       </section>
 

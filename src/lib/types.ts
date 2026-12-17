@@ -28,13 +28,15 @@ export type AgentRuntime = {
   status: AgentStatus;
 };
 
-export type ProviderId = 'openai' | 'anthropic' | 'gemini';
+export type ProviderId = 'openai' | 'anthropic' | 'deepseek' | 'gemini';
 
 export type Settings = {
   openaiKey: string;
   openaiModel: string;
   anthropicKey: string;
   anthropicModel: string;
+  deepseekKey: string;
+  deepseekModel: string;
   geminiKey: string;
   geminiModel: string;
   provider: 'auto' | ProviderId;
@@ -46,6 +48,8 @@ export const DEFAULT_SETTINGS: Settings = {
   openaiModel: 'gpt-4o-mini',
   anthropicKey: '',
   anthropicModel: 'claude-sonnet-4-5',
+  deepseekKey: '',
+  deepseekModel: 'deepseek-chat',
   geminiKey: '',
   geminiModel: 'gemini-2.5-flash',
   provider: 'auto',
